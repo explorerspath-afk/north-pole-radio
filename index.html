@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>North Pole Radio — 1225 FM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=Lora:wght@600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold-bright: #fff5cc;
+      --gold-mid: #e5b85c;
+      --gold-dark: #8c5d14;
+      --crimson-light: #e03e40;
+      --crimson-dark: #750e10;
+      --holly-green: #265934;
+      --glass-bg: rgba(18, 34, 62, 0.48);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Lora', serif;
+      color: #fff;
+      overflow: hidden;
+      /* Replace 'north-pole.jpg' with your clean North Pole background image */
+      background: #0b1528 url('north-pole.jpg') no-repeat center center / cover;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(10, 20, 40, 0.1) 0%, rgba(5, 10, 20, 0.55) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #snow-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .radio-wrapper {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 92%;
+      max-width: 680px;
+      gap: 1.35rem;
+    }
+
+    /* --- TOP BANNER WITH SCROLLWORK & HOLLY --- */
+    .header-banner {
+      position: relative;
+      text-align: center;
+      width: 100%;
+      padding-top: 26px; /* Space for top crest */
+    }
+
+    /* Top Golden Filigree Crest */
+    .header-crest {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 220px;
+      height: 36px;
+      z-index: 4;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
+    }
+
+    .title-plaque {
+      position: relative;
+      background: linear-gradient(180deg, rgba(24, 42, 74, 0.82) 0%, rgba(14, 26, 48, 0.9) 100%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 2px solid var(--gold-mid);
+      border-radius: 16px;
+      padding: 0.9rem 2rem;
+      box-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.65),
+        inset 0 0 22px rgba(229, 184, 92, 0.28);
+    }
+
+    /* Inner filigree frame */
+    .title-plaque::after {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border: 1px solid rgba(255, 245, 204, 0.45);
+      border-radius: 11px;
+      pointer-events: none;
+    }
+
+    /* Holly Clusters on Left & Right of Title Plaque */
+    .plaque-holly {
+      position: absolute;
+      top: 50%;
+      width: 48px;
+      height: 48px;
+      z-index: 5;
+      pointer-events: none;
+      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.8));
+    }
+    .plaque-holly.left {
+      left: -20px;
+      transform: translateY(-50%) rotate(-12deg);
+    }
+    .plaque-holly.right {
+      right: -20px;
+      transform: translateY(-50%) scaleX(-1) rotate(-12deg);
+    }
+
+    .site-title {
+	  font-family: 'Playfair Display', 'Lora', serif;
+	  font-style: normal;
+	  font-weight: 800;
+	  font-size: clamp(1.75rem, 3.6vw, 2.45rem);
+	  letter-spacing: 0.5px;
+	  line-height: 1.15;
+	  background: linear-gradient(180deg, #ffffff 0%, var(--gold-bright) 45%, var(--gold-mid) 100%);
+	  -webkit-background-clip: text;
+	  -webkit-text-fill-color: transparent;
+	  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85));
+	}
+
+.site-subtitle {
+  font-family: 'Lora', serif;
+  margin-top: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 1.6px; /* Tightened from 3.5px for a warmer feel */
+  text-transform: uppercase;
+  color: #f3dfb0; /* Warm champagne instead of stark white */
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+    /* --- FROSTED & ORNATE RADIO CARD --- */
+    .player-card {
+      position: relative;
+      width: 100%;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2px solid var(--gold-mid);
+      border-radius: 18px;
+      padding: 2.35rem 2.15rem 1.85rem;
+      text-align: center;
+      box-shadow:
+        0 22px 55px rgba(0, 0, 0, 0.7),
+        inset 0 0 40px rgba(195, 228, 255, 0.28),
+        inset 0 0 15px rgba(229, 184, 92, 0.35);
+    }
+
+    /* Inner Double Border */
+    .player-card::before {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(255, 245, 204, 0.5);
+      border-radius: 12px;
+      pointer-events: none;
+    }
+
+    /* --- SVG CORNER FILIGREE SWIRLS --- */
+    .corner-filigree {
+      position: absolute;
+      width: 78px;
+      height: 78px;
+      pointer-events: none;
+      z-index: 4;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
+    }
+    .corner-filigree.tl { top: 4px; left: 4px; }
+    .corner-filigree.tr { top: 4px; right: 4px; transform: scaleX(-1); }
+    .corner-filigree.bl { bottom: 4px; left: 4px; transform: scaleY(-1); }
+    .corner-filigree.br { bottom: 4px; right: 4px; transform: scale(-1, -1); }
+
+    /* Top & Bottom Center Starburst Ornaments */
+    .edge-ornament {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 140px;
+      height: 20px;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .edge-ornament.top { top: 1px; }
+    .edge-ornament.bottom { bottom: 1px; transform: translateX(-50%) scaleY(-1); }
+
+.status-label {
+  font-family: 'Lora', serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  color: #f3dfb0;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+}
+
+    .frequency-display {
+      font-family: 'Lora', serif;
+      font-size: clamp(2.8rem, 7vw, 4.2rem);
+      font-weight: 700;
+      line-height: 1.1;
+      margin: 0.35rem 0 0.5rem;
+      background: linear-gradient(180deg, #fffdf5 0%, var(--gold-bright) 50%, #c89128 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85));
+    }
+
+.station-tagline {
+  font-family: 'Lora', serif;
+  font-size: 0.96rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  line-height: 1.45;
+  color: #fff7e2;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  max-width: 380px;
+  margin: 0 auto 1.4rem;
+}
+
+    /* --- CONTROLS WITH FLANKING SCROLLWORK --- */
+    .controls-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .side-scroll {
+      width: 52px;
+      height: 44px;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.75));
+    }
+    .side-scroll.right {
+      transform: scaleX(-1);
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.15rem;
+    }
+
+    .btn-brass {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 2px solid var(--gold-bright);
+      background: radial-gradient(circle at 35% 30%, #f7d98c 0%, #c48d2c 60%, #7d5310 100%);
+      box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.65),
+        inset 0 2px 4px rgba(255, 255, 255, 0.65),
+        inset 0 -3px 6px rgba(65, 40, 5, 0.8);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-ruby {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      border: 3px solid var(--gold-bright);
+      background: radial-gradient(circle at 35% 30%, var(--crimson-light) 0%, #a3181a 60%, var(--crimson-dark) 100%);
+      box-shadow:
+        0 0 0 3px var(--gold-dark),
+        0 8px 20px rgba(0, 0, 0, 0.75),
+        inset 0 3px 6px rgba(255, 190, 190, 0.55),
+        inset 0 -4px 8px rgba(45, 5, 5, 0.9);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-brass:hover, .btn-ruby:hover {
+      transform: scale(1.06);
+      filter: brightness(1.08);
+    }
+
+    .btn-brass:active, .btn-ruby:active {
+      transform: scale(0.96);
+    }
+
+    .btn-ruby.is-playing {
+      box-shadow:
+        0 0 0 3px var(--gold-bright),
+        0 0 26px rgba(255, 215, 115, 0.7),
+        0 8px 20px rgba(0, 0, 0, 0.75);
+    }
+
+    .btn-brass svg {
+      width: 22px;
+      height: 22px;
+      fill: #3b2304;
+      filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.5));
+    }
+
+    .btn-ruby svg {
+      width: 30px;
+      height: 30px;
+      fill: var(--gold-bright);
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
+    }
+
+    /* --- AUDIO EQUALIZER WAVEFORM --- */
+    .equalizer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 22px;
+      margin-bottom: 0.75rem;
+    }
+
+    .eq-bar {
+      width: 2.5px;
+      height: 4px;
+      background: linear-gradient(180deg, #ffffff, var(--gold-mid));
+      border-radius: 2px;
+      box-shadow: 0 0 6px rgba(255, 230, 150, 0.6);
+      transition: height 0.15s ease;
+    }
+
+    .equalizer.active .eq-bar {
+      animation: bounce 0.9s infinite ease-in-out alternate;
+    }
+
+    @keyframes bounce {
+      0% { height: 4px; }
+      100% { height: 20px; }
+    }
+
+    .track-info {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--gold-bright);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+      letter-spacing: 0.5px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Reusable SVG Definitions for Filigree, Holly, and Starbursts -->
+  <svg width="0" height="0" style="position: absolute; pointer-events: none;">
+    <defs>
+      <linearGradient id="gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fff8d6" />
+        <stop offset="50%" stop-color="#e5b85c" />
+        <stop offset="100%" stop-color="#9e6d1b" />
+      </linearGradient>
+
+      <!-- Intricate Corner Filigree Swirl -->
+      <g id="filigree-corner">
+        <path d="M4,68 C4,30 30,4 68,4" fill="none" stroke="url(#gold-grad)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M10,54 C12,28 28,12 54,10" fill="none" stroke="url(#gold-grad)" stroke-width="1.2" opacity="0.8"/>
+        <!-- Curling Spirals -->
+        <path d="M16,44 C10,44 8,36 14,32 C20,28 26,34 22,40 C19,44 14,42 15,38" fill="none" stroke="url(#gold-grad)" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M44,16 C44,10 36,8 32,14 C28,20 34,26 40,22 C44,19 42,14 38,15" fill="none" stroke="url(#gold-grad)" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M22,22 C28,16 36,20 32,27 C29,32 23,30 25,25" fill="none" stroke="url(#gold-grad)" stroke-width="1.3" stroke-linecap="round"/>
+        <!-- Corner Sparkle Star -->
+        <path d="M11,11 L13,5 L15,11 L21,13 L15,15 L13,21 L11,15 L5,13 Z" fill="#fff8d6"/>
+        <circle cx="62" cy="8" r="1.8" fill="#fff8d6"/>
+        <circle cx="8" cy="62" r="1.8" fill="#fff8d6"/>
+      </g>
+
+      <!-- Holly Leaves & Berries -->
+      <g id="holly-cluster">
+        <path d="M24,24 C16,14 6,16 4,22 C8,25 8,29 5,32 C10,33 14,36 14,40 C20,36 24,30 24,24 Z" fill="#1e4d2b" stroke="#e5b85c" stroke-width="1"/>
+        <path d="M24,24 C22,12 30,4 38,6 C37,11 40,14 44,14 C41,19 42,24 45,27 C37,28 30,27 24,24 Z" fill="#29663a" stroke="#e5b85c" stroke-width="1"/>
+        <circle cx="23" cy="24" r="3.5" fill="#d92626" stroke="#fff5cc" stroke-width="0.6"/>
+        <circle cx="28" cy="27" r="3.2" fill="#b81414" stroke="#fff5cc" stroke-width="0.6"/>
+        <circle cx="22" cy="29" r="3.2" fill="#e63939" stroke="#fff5cc" stroke-width="0.6"/>
+      </g>
+
+      <!-- Button Flanking Scrollwork -->
+      <g id="button-scroll">
+        <path d="M48,22 C36,22 32,8 20,10 C10,12 8,24 16,28 C22,31 27,25 23,20 C20,17 16,19 17,22" fill="none" stroke="url(#gold-grad)" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M42,22 C32,24 28,36 18,35 C10,34 8,26 13,22" fill="none" stroke="url(#gold-grad)" stroke-width="1.3" stroke-linecap="round" opacity="0.85"/>
+        <circle cx="7" cy="22" r="2" fill="#fff8d6"/>
+      </g>
+    </defs>
+  </svg>
+
+  <canvas id="snow-canvas"></canvas>
+
+  <main class="radio-wrapper">
+    <!-- Ornate Header Plaque -->
+    <header class="header-banner">
+      <!-- Top Golden Crest -->
+      <svg class="header-crest" viewBox="0 0 220 36">
+        <path d="M10,32 C50,32 75,12 110,12 C145,12 170,32 210,32" fill="none" stroke="url(#gold-grad)" stroke-width="2"/>
+        <path d="M65,26 C60,16 72,8 82,14 C88,18 84,25 78,23" fill="none" stroke="url(#gold-grad)" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M155,26 C160,16 148,8 138,14 C132,18 136,25 142,23" fill="none" stroke="url(#gold-grad)" stroke-width="1.6" stroke-linecap="round"/>
+        <!-- Center Star -->
+        <path d="M110,2 L113,10 L121,13 L113,16 L110,24 L107,16 L99,13 L107,10 Z" fill="#fff8d6"/>
+        <circle cx="48" cy="24" r="2" fill="#fff8d6"/>
+        <circle cx="172" cy="24" r="2" fill="#fff8d6"/>
+      </svg>
+
+      <div class="title-plaque">
+        <!-- Left & Right Holly Berries -->
+        <svg class="plaque-holly left" viewBox="0 0 48 48"><use href="#holly-cluster"/></svg>
+        <svg class="plaque-holly right" viewBox="0 0 48 48"><use href="#holly-cluster"/></svg>
+
+        <h1 class="site-title">Радио Северного Полюса</h1>
+      </div>
+      <p class="site-subtitle"><b>Прямой эфир из деревушки Санты</b></p>
+    </header>
+
+    <!-- Frosted Glass Radio Player -->
+    <section class="player-card" aria-label="North Pole Radio Player">
+      <!-- Four Intricate Corner Swirls -->
+      <svg class="corner-filigree tl" viewBox="0 0 78 78"><use href="#filigree-corner"/></svg>
+      <svg class="corner-filigree tr" viewBox="0 0 78 78"><use href="#filigree-corner"/></svg>
+      <svg class="corner-filigree bl" viewBox="0 0 78 78"><use href="#filigree-corner"/></svg>
+      <svg class="corner-filigree br" viewBox="0 0 78 78"><use href="#filigree-corner"/></svg>
+
+      <!-- Top & Bottom Center Starbursts -->
+      <svg class="edge-ornament top" viewBox="0 0 140 20">
+        <line x1="15" y1="10" x2="58" y2="10" stroke="url(#gold-grad)" stroke-width="1.2"/>
+        <line x1="82" y1="10" x2="125" y2="10" stroke="url(#gold-grad)" stroke-width="1.2"/>
+        <path d="M70,2 L72,8 L78,10 L72,12 L70,18 L68,12 L62,10 L68,8 Z" fill="#fff8d6"/>
+        <circle cx="52" cy="10" r="1.5" fill="#fff8d6"/>
+        <circle cx="88" cy="10" r="1.5" fill="#fff8d6"/>
+      </svg>
+
+      <svg class="edge-ornament bottom" viewBox="0 0 140 20">
+        <line x1="15" y1="10" x2="58" y2="10" stroke="url(#gold-grad)" stroke-width="1.2"/>
+        <line x1="82" y1="10" x2="125" y2="10" stroke="url(#gold-grad)" stroke-width="1.2"/>
+        <path d="M70,2 L72,8 L78,10 L72,12 L70,18 L68,12 L62,10 L68,8 Z" fill="#fff8d6"/>
+        <circle cx="52" cy="10" r="1.5" fill="#fff8d6"/>
+        <circle cx="88" cy="10" r="1.5" fill="#fff8d6"/>
+      </svg>
+
+      <p class="status-label">ВЫ СЛУШАЕТЕ...</p>
+      <div class="frequency-display">1225 FM</div>
+      <p class="station-tagline">Там, где живёт новогоднее волшебство!</p>
+
+      <!-- Brass & Ruby Controls Flanked by Twirly Filigree -->
+      <div class="controls-stage">
+        <svg class="side-scroll left" viewBox="0 0 52 44"><use href="#button-scroll"/></svg>
+
+        <div class="controls-row">
+          <button class="btn-brass" id="prev-btn" aria-label="Предыдущая песня" title="Предыдущая песня">
+            <svg viewBox="0 0 24 24"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg>
+          </button>
+
+          <button class="btn-ruby" id="play-btn" aria-label="Играть / Пауза" title="Играть / Пауза">
+            <svg id="icon-play" viewBox="0 0 24 24" style="margin-left: 3px;"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="icon-pause" viewBox="0 0 24 24" style="display: none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          </button>
+
+          <button class="btn-brass" id="next-btn" aria-label="Следующая песня" title="Следующая песня">
+            <svg viewBox="0 0 24 24"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>
+          </button>
+        </div>
+
+        <svg class="side-scroll right" viewBox="0 0 52 44"><use href="#button-scroll"/></svg>
+      </div>
+
+      <!-- Vintage Soundwave Bars -->
+      <div class="equalizer" id="equalizer"></div>
+
+      <!-- Dynamic Track Readout -->
+      <p class="track-info" id="track-status">Нажмите ▶, чтобы включить радио......</p>
+    </section>
+  </main>
+
+  <audio id="radio-audio" preload="none"></audio>
+
+  <script>
+    // 1. Add your MP3 files or live stream URLs here
+    const playlist = [
+	{
+    title: "Добро пожаловать на Радио Северного Полюса!",
+    src: "audio/morozych_intro.m4a"
+	},
+  	{
+    title: "Jingle Bells",
+    src: "audio/jingle_bells.mp3"
+	},
+	{title: "Decorate Your Tree",
+    src: "audio/you_decorated_tree_right.wav"
+	},
+	{
+    title: "We Wish You A Merry Christmas",
+    src: "audio/we_wish_you_a_merry_chrostmas.mp3"
+	},
+	{
+    title: "Do Not Look At Gifts!",
+    src: "audio/dont_look_at_gofts_news.wav"
+	},
+	{
+    title: "Cozy Christmas Eve",
+    src: "audio/cozy_christmas_eve.mp3"
+	},
+	{
+    title: "Too Much Glitter!",
+    src: "audio/too_much_glitter_on_a_letter.wav"
+	},
+	{
+    title: "Christmas Celebration",
+    src: "audio/christmas_celebration.mp3"
+	},
+{
+	title: "Story Intro",
+    src: "audio/audio_skazaka_intro.wav"
+	},
+{
+	title: "Arlen i Kolokolchiki",
+    src: "audio/Arlen.m4a"
+	},
+	{
+    title: "Поздравление от Медведя!",
+    src: "audio/medved_pozdravliaet.wav"
+	},
+	{
+	    title: "Christmas Eve",
+    src: "audio/christmas_eve.mp3"
+	},
+	{
+    title: "Christmas is Coming Soon!",
+    src: "audio/do_rozhdestva_sovsem_nemnogo.wav"
+	},    
+	{title: "Deck the Halls",
+    src: "audio/deck_the_halls.mp3"
+	},
+	{
+    title: "From Music Dept",
+    src: "audio/from_music.wav"
+	},   
+	{title: "Jingle Bell Joy Eve",
+    src: "audio/jingle_bell_joy.mp3"
+	},
+	{
+    title: "Joke",
+    src: "audio/joke2.wav"
+	},    
+	{title: "Cozy Christmas Eve",
+    src: "audio/cozy_christmas_eve.mp3"
+	},
+	{
+    title: "Elf Razvedchik",
+    src: "audio/elf_razvedchik.wav"
+	},    
+	{title: "Oh Chrismtas Tree",
+    src: "audio/oh_christmas_tree.mp3"
+	},
+	{
+    title: "Sleigh 4 is Operations",
+    src: "audio/sleif_4_is_operational.wav"
+	},
+  	{
+    title: "Christmas Eve Whispers",
+    src: "audio/christmas_eve_whispers.mp3"
+	},
+		{
+    title: "Mrs Claus Cookies",
+    src: "audio/mrs_claus_cookies.wav"
+	},
+  	{
+    title: "Christmas in the Heart",
+    src: "audio/christmas_in_the_heart.mp3"
+	},
+			{
+    title: "Gold Wrappig Paper Missing",
+    src: "audio/we_are_misisng_golden_tape.wav"
+	},
+  	{
+    title: "Ringing in the Starry Night",
+    src: "audio/ringing the starry night.mp3"
+	},
+ 	{
+    title: "Letter 1",
+    src: "audio/Letter1.m4a"
+	},
+ 	{
+    title: "Christmas Magic",
+    src: "audio/christmas_magic.mp3"
+	},
+ 	{
+    title: "O Pogode",
+    src: "audio/pogoda.ma4"
+	},
+ 	{
+    title: "Silver Bell Serenade",
+    src: "audio/silver_bell_serenade.mp3"
+	},
+
+ 	{
+    title: "Let's Go Elfs!",
+    src: "audio/lets_go_elfs.wav"
+	},
+ 	{
+    title: "Starry Noel",
+    src: "audio/the_starry_noel.mp3"
+	},
+
+ 	{
+    title: "Route 8 Intro",
+    src: "audio/Route_8_0.m4a"
+	},
+
+ 	{
+    title: "MiroMax Happy Christmas",
+    src: "audio/miromaxmuhappy_christmas.mp3"
+	},
+
+ 	{
+    title: "Stop Feeding Reindder Cookies",
+    src: "audio/stop_feeding_cookies_to_reindeer.ma4"
+	},
+	{
+    title: "Golden Chimes of Noel",
+    src: "audio/Golden_chimes_of_noel.mp3"
+	},
+	{
+    title: "We Are Here Always",
+    src: "audio/we_arE_here_all_teh_time.wav"
+	},
+	{
+    title: "Magical Christmas Eve",
+    src: "audio/fasttech123-magical-christmas-eve-uplifting-holiday-background-music-272127.mp3"
+	},
+
+	{
+    title: "Hot Coco News",
+    src: "audio/hot_coco.ma4"
+	},
+
+	{
+    title: "Magic Christmas Night",
+    src: "audio/alexaa221-magic-christmas-night-winter-holiday-268558.mp3"
+	},
+	{
+    title: "Joke 1",
+    src: "audio/joke1.m4a"
+	},
+	{
+    title: "Winter Jazz",
+    src: "audio/no-copyright-music-2026-winter-jazz-632290.mp3"
+	},
+	{
+    title: "Red Ribbon News",
+    src: "audio/krasnaya_lenta.wav"
+	},
+	{
+    title: "Christmas Jazz",
+    src: "audio/rediskasound-holiday-christmas-jazz-music-425399.mp3"
+	},
+	{
+    title: "Warm Wishes",
+    src: "audio/warm_wishes_regardless_of_cold.wav"
+	},
+	{
+    title: "Eighties Christmas",
+    src: "audio/grand_project-winter-wonderland-80s-129222.mp3"
+	},
+	{
+    title: "Reindeer News",
+    src: "audio/oelni_marshrut.wav"
+	},
+	{
+    title: "Christmas Feeling",
+    src: "audio/artmylife-christmas-feeling-636267.mp3"
+	},
+	{
+    title: "Letter 2",
+    src: "audio/letter2.ma4"
+	},
+
+	{
+    title: "Christmas Feeling",
+    src: "audio/djovan-the-croonerx27s-christmas-serenade-440104.mp3"
+	},
+	{
+    title: "Tree Lighting",
+    src: "audio/tree_lighting_on_main_square.ma4"
+	},
+	{
+    title: "Free Christmas Song",
+    src: "audio/oceanframemusic-free-christmas-song-454343.mp3"
+	},
+	{
+    title: "Stay Tunned",
+    src: "audio/stay_tunned.Wav"
+	},
+	{
+    title: "Christmas Shopping",
+    src: "grossmusic2000-christmas-shopping-638197.mp3"
+	},
+	{
+    title: "Tree Lighting",
+    src: "audio/zolotoj_bant_najden.ma4"
+	},
+	{
+    title: "Christmas Happy Story",
+    src: "danyvin-christmas-happy-story-640584.mp3"
+	},
+	{
+    title: "Morozych Tea",
+    src: "Morozych_nalit_gorachego.mp3"
+	},
+	{
+    title: "Christmas Again",
+    src: "artmylife-christmas-again-636263.mp3"
+	},
+	{
+    title: "Rabota Rabotoj",
+    src: "rabota_polnym_hodom.wav"
+	},
+{
+    title: "Jazz Christmas Jingle Bells",
+    src: "art_roseman-in-jazz-christmas-jingle-bells-615405.mp3"
+	},
+{
+    title: "Jazz Christmas Jingle Bells",
+    src: "make_a_wish.m4a"
+	},
+	{
+    title: "Christmas Fun",
+    src: "christmas_fun.mp3"
+	},
+
+	{
+    title: "Marshrut 8 Otkryt",
+    src: "marshrut_8_otkryt_glavnoe.m4a"
+	},
+{
+    title: "Santas Flight",
+    src: "grand_project-santax27s-flight-268666.mp3"
+	},
+{
+    title: "Holiday po Raspisaniju",
+    src: "holiday_po_raspisaniju.wav"
+	},
+{
+    title: "Wake Up Christmas",
+    src: "djartmusic-wake-up-itx27s-christmas-271435.mp3"
+	},
+
+{
+    title: "V Efire Muzyka",
+    src: "v_efire_muzika.wav"
+	},
+
+{
+    title: "Christmas Atmosphere",
+    src: "music_unlimited-christmas-atmosphere-inspiring-positive-christmas-324257.mp3"
+	},
+
+{
+    title: "Ukulele We Wish You a Merry Christmas",
+    src: "echobrainz-we-wish-you-a-merry-christmas-ukulele-616806.mp3"
+	},
+
+
+{
+    title: "Orchestral",
+    src: "waveloom-orchestral-free-christmas-music-439324.mp3"
+	},
+
+{
+    title: "Toys Done",
+    src: "derevianye igrushki.m4a"
+	},
+
+{
+    title: "Sleigh Bell Swing",
+    src: "sleigh_bell_swing.mp3"
+	},
+{
+    title: "Jingle Bell Pop",
+    src: "velvetkeys-jingle-all-the-way-tonight-christmas-jingle-bells-pop-1-447927.mp3"
+	},
+{
+    title: "Santa Claus Is Coming To Town",
+    src: "clavier-music-santa-claus-is-coming-to-town-happy-christmas-piano-250830.mp3"
+	},
+{
+    title: "Поздравление от Медведя!",
+    src: "audio/medved_pozdravliaet.wav"
+	},
+
+{
+    title: "Santa and Friends",
+    src: "grand_project-santa-and-friends_59sec-263103.mp3"
+	},
+{
+    title: "Joke 3",
+    src: "joke3.m4a"
+	},
+{
+    title: "Santas Workshop",
+    src: "santas_workshop.mp3"
+	},
+{
+    title: "Christmas Swing",
+    src: "zec53-vintage-christmas-holiday-swing-full-638043.mp3"
+	},
+
+{
+    title: "Thank you to you",
+    src: "After_route_8_open.m4a"
+	},
+{
+    title: "Enchanted Christmas",
+    src: "sonican-magical-snow-santa-enchanted-christmas-music-451090.m4a"
+	},
+{
+	title: "Story Intro",
+    src: "audio/audio_skazaka_intro.wav"
+	},
+
+{
+    title: "Kves Kvest_Dec19_21",
+    src: "Kvest_Dec19_22.m4a"
+	},
+{
+    title: "Chrispixer Christmas",
+    src: "chrispixer-christmas-451497.m4a"
+	},
+{
+    title: "Kvest_Dec22_24",
+    src: "Kvest_Dec22_24.m4a"
+	},
+{
+    title: "Carol of the Bells",
+    src: "maksym_dudchyk-carol-of-the-bells-piano-background-xmas-music-for-video-37-second-424966.m4a"
+	},
+{
+    title: "Kvest_Dec25_27",
+    src: "Kvest_Dec25_27.m4a"
+	},
+{
+    title: "Christmas Jazz",
+    src: "tunetank-christmas-jazz-background-new-year-349102.m4a"
+	},
+{
+    title: "Kvest_Dec28_30",
+    src: "Kvest_Dec28_30.m4a"
+	},
+{
+    title: "Kvest_Dec31_1",
+    src: "Kvest_Dec31_1.m4a"
+	},
+{
+    title: "Kvest_Dec31_2",
+    src: "Kvest_Dec31_2.m4a"
+	},
+{
+    title: "Kvest_Dec31_3",
+    src: "Kvest_Dec31_3.m4a"
+	},
+{
+    title: "Kvest_Dec31_4",
+    src: "Kvest_Dec31_4.m4a"
+	},
+{
+    title: "Kvest_Dec31_5",
+    src: "Kvest_Dec31_5.m4a"
+	},
+{
+    title: "Kvest_Dec31_6",
+    src: "Kvest_Dec31_6.m4a"
+	},
+{
+    title: "Kvest_Dec31_7",
+    src: "Kvest_Dec31_7.m4a"
+	},
+{
+    title: "Kvest_Dec31_8",
+    src: "Kvest_Dec31_8.m4a"
+	},
+{
+    title: "Kvest_Dec31_9",
+    src: "Kvest_Dec31_9.m4a"
+	},
+{
+    title: "Kvest_Dec31_10",
+    src: "Kvest_Dec31_10.m4a"
+	},
+{
+    title: "Kvest_Dec31_11",
+    src: "Kvest_Dec31_11.m4a"
+	},
+
+];
+
+    let currentTrack = 0;
+    let isPlaying = false;
+
+    const audio = document.getElementById('radio-audio');
+    const playBtn = document.getElementById('play-btn');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const iconPlay = document.getElementById('icon-play');
+    const iconPause = document.getElementById('icon-pause');
+    const trackStatus = document.getElementById('track-status');
+    const equalizer = document.getElementById('equalizer');
+
+    const barCount = 25;
+    for (let i = 0; i < barCount; i++) {
+      const bar = document.createElement('span');
+      bar.className = 'eq-bar';
+      bar.style.animationDelay = `${(Math.sin(i) * 0.4 + 0.4).toFixed(2)}s`;
+      bar.style.animationDuration = `${(0.5 + (i % 5) * 0.12).toFixed(2)}s`;
+      equalizer.appendChild(bar);
+    }
+
+    function loadTrack(index) {
+      currentTrack = (index + playlist.length) % playlist.length;
+      audio.src = playlist[currentTrack].src;
+      trackStatus.textContent = `Now Playing: ${playlist[currentTrack].title}`;
+    }
+
+    function togglePlay() {
+      if (!audio.src) loadTrack(currentTrack);
+
+      if (isPlaying) {
+        audio.pause();
+        setPlayingState(false);
+      } else {
+        audio.play()
+          .then(() => setPlayingState(true))
+          .catch(() => {
+            trackStatus.textContent = "Please check your music files.";
+            setPlayingState(false);
+          });
+      }
+    }
+
+    function setPlayingState(playing) {
+      isPlaying = playing;
+      iconPlay.style.display = playing ? 'none' : 'block';
+      iconPause.style.display = playing ? 'block' : 'none';
+      playBtn.classList.toggle('is-playing', playing);
+      equalizer.classList.toggle('active', playing);
+    }
+
+    playBtn.addEventListener('click', togglePlay);
+
+    prevBtn.addEventListener('click', () => {
+      loadTrack(currentTrack - 1);
+      if (isPlaying) audio.play().catch(() => trackStatus.textContent = "Please check your music files.");
+    });
+
+    nextBtn.addEventListener('click', () => {
+      loadTrack(currentTrack + 1);
+      if (isPlaying) audio.play().catch(() => trackStatus.textContent = "Please check your music files.");
+    });
+
+    audio.addEventListener('ended', () => {
+      loadTrack(currentTrack + 1);
+      audio.play();
+    });
+
+    // 2. Gentle Falling Snow Effect
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let flakes = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    for (let i = 0; i < 65; i++) {
+      flakes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.5 + 0.8,
+        speed: Math.random() * 0.7 + 0.3,
+        drift: Math.random() * 0.5 - 0.25,
+        opacity: Math.random() * 0.6 + 0.2
+      });
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const f of flakes) {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 250, 235, ${f.opacity})`;
+        ctx.fill();
+
+        f.y += f.speed;
+        f.x += f.drift;
+        if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
+        if (f.x > canvas.width) f.x = 0;
+        if (f.x < 0) f.x = canvas.width;
+      }
+      requestAnimationFrame(drawSnow);
+    }
+    drawSnow();
+  </script>
+</body>
+</html>
